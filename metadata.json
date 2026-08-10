@@ -1,0 +1,5 @@
+{
+  "name": "Tablet Digital Consent Form",
+  "description": "A digital consent form application designed for tablets. Patients can select forms, fill in their information, and provide a digital signature.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>동의서 | 리본산부인과</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { fontFamily: { sans: ['Noto Sans KR', 'sans-serif'] } } }
+    }
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+        "react/": "https://aistudiocdn.com/react@^19.2.0/",
+        "react": "https://aistudiocdn.com/react@^19.2.0"
+      }
+    }
+    </script>
+  <link rel="stylesheet" href="/index.css">
+</head>
+
+<body class="bg-gradient-to-b from-slate-50 to-slate-100 min-h-screen font-sans text-slate-800 antialiased">
+  <div id="root"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script type="module">
+    import React, { useState, useCallback, useRef, useEffect, createRef, forwardRef, useImperativeHandle } from 'react';
+    import { createRoot } from 'react-dom/client';
+
+    // --- Bundled Application Code ---
+
+    // === START: constants.ts ===
+    const createTableRow = (cells) => {
+      return React.createElement('tr', { className: 'even:bg-gray-50' }, ...cells.map(cell => React.createElement('td', { className: 'border border-gray-300 p-2 text-gray-900' }, cell)));
+    }
+
+    const createQuestionnaireRow = (question) => {
+      return React.createElement('tr', { className: 'even:bg-gray-50' },
+        React.createElement('td', { className: 'border border-gray-300 p-2 text-gray-900' }, question),
+        React.createElement('td', { className: 'border border-gray-300 p-2 text-center align-middle' }, React.createElement('input', { type: 'checkbox', className: 'h-5 w-5 text-blue-600 border-black rounded focus:ring-blue-500' })),
+        React.createElement('td', { className: 'border border-gray-300 p-2 text-center align-middle' }, React.createElement('input', { type: 'checkbox', className: 'h-5 w-5 text-blue-600 border-black rounded focus:ring-blue-500' }))
+      );
+    };
+
+    const MedicalInfoConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '동의 목적 및 내용'),
+        React.createElement('p', null, '본 동의서는 리본산부인과에서 카카오톡을 통해 아래와 같은 의료 관련 서비스를 제공하기 위해 환자의 동의를 얻고자 작성되었습니다.'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-1 pl-4 text-gray-600' },
+          React.createElement('li', null, React.createElement('strong', null, '검사 결과지 전송:'), ' 검사 결과를 카카오톡 메시지로 전송.'),
+          React.createElement('li', null, React.createElement('strong', null, '검사 결과 설명:'), ' 검사 결과에 대한 설명을 카카오톡을 통해 제공.'),
+          React.createElement('li', null, React.createElement('strong', null, '병원 방문일 안내:'), ' 진료 예약 및 방문 일정 안내.'),
+          React.createElement('li', null, React.createElement('strong', null, '기타 상담:'), ' 건강 상담, 치료 관련 문의 등 추가 상담 진행.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '개인정보 보호 및 보안'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '카카오톡을 통한 정보 전송은 개인정보보호법 및 의료법을 준수하며, 환자의 개인정보는 안전하게 관리됩니다.'),
+          React.createElement('li', null, '전송된 정보는 지정된 환자의 카카오톡 계정으로만 전송되며, 제3자에게 공개되지 않습니다.'),
+          React.createElement('li', null, '카카오톡은 암호화된 통신을 제공하지만, 완전한 보안을 보장할 수 없으므로, 환자는 이를 인지하고 동의합니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '동의 사항'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '본인은 리본산부인과가 카카오톡을 통해 검사 결과지 전송, 결과 설명, 병원 방문일 안내, 기타 상담을 제공하는 것에 동의합니다.'),
+          React.createElement('li', null, '본인은 카카오톡을 통한 정보 전송의 보안 위험을 이해하며, 이에 동의합니다.'),
+          React.createElement('li', null, '본인은 언제든지 동의서를 철회할 수 있으며, 철회 시 병원에 요청할 수 있음을 이해합니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '문의 및 철회'),
+        React.createElement('p', null, '본 동의서와 관련된 문의 또는 동의 철회는 아래 연락처로 연락 주시기 바랍니다.'),
+        React.createElement('p', { className: 'pl-4 text-gray-600' },
+          React.createElement('strong', null, '병원명:'), ' 리본산부인과 ',
+          React.createElement('strong', null, '연락처:'), ' 031-898-3550'
+        )
+      ),
+      React.createElement('p', { className: 'text-sm text-gray-500 mt-6 font-medium' }, '본 동의서는 환자의 자발적이고 충분한 이해를 바탕으로 작성되었으며, 법적 효력을 갖습니다. 동의서 작성 전 모든 내용을 숙지하였습니다.')
+    );
+
+    const NonCoveredItemConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '비급여 항목 안내 및 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 진료 및 시술과 관련하여 국민건강보험 요양급여 기준에 따라 비급여 항목으로 지정된 진료(시술, 검사, 약제, 치료재료 등)를 받는 것에 대하여 설명을 듣고, 그 비용을 본인이 전액 부담할 것을 동의합니다.')
+      ),
+      React.createElement('div', { className: 'mt-6 p-4 border border-gray-200 rounded-md space-y-4' },
+        React.createElement('div', { className: 'flex flex-col gap-2' },
+          React.createElement('label', { htmlFor: 'non-covered-items', className: 'font-medium text-gray-700' }, '비급여 항목 내용 및 비용:'),
+          React.createElement('textarea', { id: 'non-covered-items', rows: 4, placeholder: '비급여 항목 내용과 비용을 입력해주세요.', className: 'w-full p-3 bg-white border border-black rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-y' })
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '본인의 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 위 비급여 항목에 대한 충분한 설명을 들었으며, 자발적인 의사로 위 항목에 대한 진료를 받고 비용을 지불할 것에 동의합니다.')
+      )
+    );
+
+    const MirenaConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '미레나의 특징'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '미레나는 자궁내 피임 장치 입니다.'),
+          React.createElement('li', null, '피임효과는 99% 이상'),
+          React.createElement('li', null, '5년간 사용'),
+          React.createElement('li', null, '생리통 및 생리량을 감소 시킴'),
+          React.createElement('li', null, '미레나 제거 즉시 가임능력 회복'),
+          React.createElement('li', null, '자궁근종 / 자궁내막증 / 자궁선근증 / 자궁 내막 증식증 / 자궁내막암 / 자궁에 발생되는 양성 질환의 예방 및 치료에 기여합니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '미레나의 부작용'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '희발월경 / 무월경'),
+          React.createElement('li', null, '불규칙한 자궁출혈'),
+          React.createElement('li', null, '유방통 / 어둠 증가 / 탈모 / 우울증이나 갱년기 증상'),
+          React.createElement('li', null, '몸이 붓거나 체중증가'),
+          React.createElement('li', null, '난소낭종'),
+          React.createElement('li', null, '대부분 미레나를 제거하면 부작용이 없어집니다.'),
+          React.createElement('li', null, '부작용이 심하게 나타나면 제거 할수도 있습니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '시술 후 주의 사항'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '시술 한달 후 미레나 위치를 확인하기 위해 초음파 검사를 시행합니다.'),
+          React.createElement('li', null, '미레나 꼬리가 남겨져 있어(추후 제거를 용이하게 하기 위해) 불편감을 호소하실 수 있으며 미레나 꼬리를 잡아 당기면 제거 되오니 잡아 당기지 마십시오.'),
+          React.createElement('li', null, '자궁수축으로 미레나가 자연 배출 되는 경우가 있습니다.'),
+          React.createElement('li', null, '미레나가 빠진경우 6개월 이내 / 미레나를 가지고 오신 경우에 미레나는 병원에서 제공되며 시술비는 부담[92000원] 하셔야 합니다.')
+        )
+      ),
+      React.createElement('p', { className: 'text-sm text-gray-500 mt-6 font-medium' }, '위의 설명을 듣고 이해하였으며 시술에 동의하며 드물게 발생되어지는 예외적 상황의 부작용에 대해서 시술의사의 귀책사유는 없습니다.')
+    );
+
+    const ShinglesVaccineConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('p', { className: 'mb-6' }, '본인은 대상포진 예방접종과 관련하여 아래 내용을 충분히 이해하였으며, 이에 동의합니다.'),
+      React.createElement('div', { className: 'space-y-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '1. 백신 이상반응 정보'),
+        React.createElement('p', { className: 'text-sm text-gray-500 italic' }, '*백신 접종 후 나타날 수 있는 이상반응의 빈도는 연령대별로 차이가 있습니다.*'),
+        React.createElement('div', { className: 'space-y-2' },
+          React.createElement('h4', { className: 'text-lg font-medium text-gray-600 mb-2' }, '① 50~59세 (ZEST 시험 기준)'),
+          React.createElement('p', { className: 'text-xs text-gray-500 mb-2' }, '(백신 접종 후 1~42일 내 보고된 이상반응)'),
+          React.createElement('table', { className: 'w-full border-collapse border border-gray-300 text-sm' },
+            React.createElement('thead', { className: 'bg-gray-100' },
+              React.createElement('tr', null,
+                React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '이상사례'),
+                React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '백신 투여군 (%)'),
+                React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '위약 투여군 (%)')
+              )
+            ),
+            React.createElement('tbody', null,
+              createTableRow(['통증', '53.9', '9.0']),
+              createTableRow(['홍반', '48.1', '4.3']),
+              createTableRow(['종창', '40.4', '2.8']),
+              createTableRow(['가려움증', '11.3', '0.7']),
+              createTableRow(['온감', '3.7', '0.2']),
+              createTableRow(['혈종', '1.6', '1.6']),
+              createTableRow(['경결', '1.1', '0.0']),
+              createTableRow(['두통', '9.4', '8.2']),
+              createTableRow(['사지통증', '1.3', '0.8'])
+            )
+          )
+        ),
+        React.createElement('div', { className: 'space-y-2' },
+          React.createElement('h4', { className: 'text-lg font-medium text-gray-600 mb-2' }, '② 60세 이상 (SPS 시험 기준)'),
+          React.createElement('p', { className: 'text-xs text-gray-500 mb-2' }, '(백신 접종 후 0~42일 내 보고된 이상반응)'),
+          React.createElement('table', { className: 'w-full border-collapse border border-gray-300 text-sm' },
+            React.createElement('thead', { className: 'bg-gray-100' },
+              React.createElement('tr', null,
+                React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '이상사례'),
+                React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '백신 투여군 (%)'),
+                React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '위약 투여군 (%)')
+              )
+            ),
+            React.createElement('tbody', null,
+              createTableRow(['홍반', '35.6', '6.9']),
+              createTableRow(['통증/압통', '34.3', '8.6']),
+              createTableRow(['종창', '26.1', '4.5']),
+              createTableRow(['혈종', '7.1', '1.0']),
+              createTableRow(['가려움증', '7.1', '1.0']),
+              createTableRow(['온감', '1.6', '0.3']),
+              createTableRow(['두통', '1.4', '0.9'])
+            )
+          )
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '2. 기타 안내 사항'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '드물게 아나필락시스 등의 심각한 부작용이 발생할 수 있으며, 접종 후 20~30분간 이상 반응 여부를 관찰합니다.'),
+          React.createElement('li', null, '접종 후 3시간 이내 갑작스러운 어지럼증, 호흡곤란, 두드러기 등의 증상이 나타나면 즉시 의료진에게 알려야 합니다.'),
+          React.createElement('li', null, '접종 당일은 과격한 운동을 삼가고, 주사 부위는 청결히 유지하십시오.'),
+          React.createElement('li', null, '위 백신은 대상포진 예방 목적으로만 사용되며, 신경통 치료 목적으로는 사용되지 않습니다.'),
+          React.createElement('li', null, '백신 접종은 모든 질병에 대해 예방 효과가 있는 것은 아닙니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '본인의 동의'),
+        React.createElement('p', null, '본인은 대상포진 예방접종과 관련된 위의 내용을 충분히 이해하였으며, 이에 동의합니다.')
+      )
+    );
+
+    const CervicalCancerVaccineConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('p', { className: 'mb-6' }, '본인은 자궁경부암 예방백신 접종과 관련하여 아래 내용을 충분히 이해하였으며, 이에 동의합니다.'),
+      React.createElement('div', { className: 'space-y-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '1. 예방접종 관련 문진 사항'),
+        React.createElement('p', { className: 'text-sm text-gray-600 mb-4' }, '다음 질문에 대해 예/아니오로 표시해 주십시오. (해당 항목에 √ 표시)'),
+        React.createElement('table', { className: 'w-full border-collapse border border-gray-300 text-sm' },
+          React.createElement('thead', { className: 'bg-gray-100' },
+            React.createElement('tr', null,
+              React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900 w-4/6' }, '문항 내용'),
+              React.createElement('th', { className: 'border border-gray-300 p-2 text-center font-semibold text-gray-900' }, '예'),
+              React.createElement('th', { className: 'border border-gray-300 p-2 text-center font-semibold text-gray-900' }, '아니오')
+            )
+          ),
+          React.createElement('tbody', null,
+            createQuestionnaireRow('오늘 아픈 곳이 있거나 아픈 증상이 있습니까?'),
+            createQuestionnaireRow('출생 후 지금까지 선천성 기형, 심장질환, 백혈병, 신장 질환, 중추신경계 질환 등의 진단 또는 치료를 받은 적이 있습니까?'),
+            createQuestionnaireRow('병원에 입원한 적이 있습니까?'),
+            createQuestionnaireRow('최근에 수혈을 받았거나 면역억제제(글로불린 포함) 및 스테이로드를 투여 받은 적이 있습니까?'),
+            createQuestionnaireRow('약이나 음식물 섭취 후 알레르기 반응(두드러기, 발진 등)을 경험한 적이 있습니까?'),
+            createQuestionnaireRow('이전 예방접종 후 이상반응이 있었습니까?'),
+            createQuestionnaireRow('최근 1개월 이내 다른 예방접종을 받은 적이 있습니까?'),
+            createQuestionnaireRow('오늘과 같은 날 다른 예방접종을 받은 적이 있습니까?'),
+            createQuestionnaireRow('최근 7일 이내 감염 질환으로 치료받은 적이 있습니까?'),
+            createQuestionnaireRow('현재 임신 중이거나 임신 가능성이 있거나 수유 중입니까?')
+          )
+        ),
+        React.createElement('p', { className: 'text-xs text-red-600 mt-2' }, '※ 위 항목 중 해당되는 내용이 있을 경우 의료진과 반드시 상담 후 접종 여부를 결정하시기 바랍니다.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '2. 백신 접종 후 흔히 발생할 수 있는 이상 반응 안내'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, React.createElement('strong', null, '일반적인 이상반응:'), ' 주사부위 통증, 부기, 열감'),
+          React.createElement('li', null, React.createElement('strong', null, '기타 면역반응:'), ' 발열, 두통, 오심'),
+          React.createElement('li', null, React.createElement('strong', null, '드물게 발생할 수 있는 반응:'), ' 전신 통증, 어지러움, 피로감 등'),
+          React.createElement('li', null, React.createElement('strong', null, '중대한 이상반응:'), ' 아나필락시스(급성 중증 알레르기 반응) 발생 가능성 있음')
+        ),
+        React.createElement('p', { className: 'text-xs text-red-600' }, '※ 이상반응이 지속되거나 심할 경우 즉시 병원을 방문하십시오.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '3. 이상반응 신고 통계 (질병관리청 기준)'),
+        React.createElement('table', { className: 'w-full border-collapse border border-gray-300 text-sm' },
+          React.createElement('thead', { className: 'bg-gray-100' },
+            React.createElement('tr', null,
+              React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '이상반응 유형'),
+              React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '건수(%)')
+            )
+          ),
+          React.createElement('tbody', null,
+            createTableRow(['일시적인 통증', '4건 (25%)']),
+            createTableRow(['두드러기', '4건 (25%)']),
+            createTableRow(['전신 통증 및 열감', '3건 (18.7%)']),
+            createTableRow(['두통 및 어지러움, 피로', '1건 (6.3%)']),
+            createTableRow(['기타', '4건 (25%)'])
+          )
+        ),
+        React.createElement('p', { className: 'text-xs text-gray-500 mt-2' }, '※ 이상반응은 대부분 경미하며 일시적으로 나타납니다.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '4. 본인의 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 자궁경부암 예방접종의 필요성, 방법, 이상반응 등에 대해 충분히 설명을 듣고 이해하였으며, 자발적으로 예방접종을 받는 데 동의합니다.')
+      ),
+      React.createElement('div', { className: 'mt-6 p-4 border border-gray-200 rounded-md space-y-4' },
+        React.createElement('div', { className: 'flex items-center gap-4' },
+          React.createElement('label', { htmlFor: 'vaccine-name', className: 'font-medium w-24 text-gray-700' }, '사용 백신명:'),
+          React.createElement('input', { id: 'vaccine-name', type: 'text', className: 'flex-1 p-2 bg-white border border-black rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500' })
+        ),
+        React.createElement('div', { className: 'flex items-center gap-4' },
+          React.createElement('label', { htmlFor: 'lot-no', className: 'font-medium w-24 text-gray-700' }, 'LOT No.:'),
+          React.createElement('input', { id: 'lot-no', type: 'text', className: 'flex-1 p-2 bg-white border border-black rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500' })
+        )
+      )
+    );
+
+    const CervicalCancerCytologyHpvConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '1. 검사의 목적 및 필요성'),
+        React.createElement('p', { className: 'text-gray-600' }, '본 검사는 자궁경부의 이상 세포 존재 여부(세포검사)와 자궁경부암의 주요 원인인 인유두종 바이러스(HPV) 감염 여부를 확인하여, 암의 전단계를 조기에 발견하고 예방하기 위함입니다.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '2. 검사 방법'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '질경을 삽입하여 자궁경부를 노출시킨 후, 멸균된 브러시를 이용하여 자궁경부 표면의 세포를 채취합니다.'),
+          React.createElement('li', null, '채취된 검체는 외부 수탁기관 또는 본원 검사실에서 판독이 진행됩니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '3. 발생 가능한 불편감 및 부작용'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, React.createElement('strong', null, '출혈:'), ' 검사 직후 소량의 점상 출혈이 발생할 수 있으나 보통 1~2일 내에 자연 소실됩니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '통증:'), ' 질경 삽입이나 세포 채취 과정에서 일시적인 하복부 불편감이나 뻐근함이 있을 수 있습니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '4. 검사의 한계점 (중요 고지)'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, React.createElement('strong', null, '위음성 가능성:'), " 세포검사는 검체의 상태, 세포 분포 등에 따라 질환이 있음에도 결과가 정상으로 나오는 '위음성' 가능성(약 20~30%)이 존재합니다. 따라서 정기적인 추적 검사가 필수적입니다."),
+          React.createElement('li', null, React.createElement('strong', null, '결과 판독:'), ' HPV 양성 결과가 반드시 암을 의미하는 것은 아니며, 감염 지속 여부에 따라 추가적인 조직검사나 정밀 초음파가 필요할 수 있습니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '5. 검사 결과 확인 및 추적 관찰'),
+        React.createElement('div', { className: 'pl-4 space-y-2 text-gray-600' },
+          React.createElement('p', null, '검사 결과는 약 [  ]일 후에 나오며, [문자/전화/내원]을 통해 안내드립니다.'),
+          React.createElement('p', null, '결과에 이상이 있을 경우 담당 의사와의 상담을 통해 추가 검사(조직검사 등)를 진행해야 합니다.')
+        )
+      )
+    );
+
+    const ImplanonConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '부작용'),
+        React.createElement('ol', { className: 'list-decimal list-inside space-y-3 pl-4 text-gray-600' },
+          React.createElement('li', null,
+            React.createElement('strong', null, '월경 출혈 양상의 변화'),
+            React.createElement('p', { className: 'pl-4' }, '출혈 빈도(드물거나 자주), 출혈 양(감소 또는 증가), 출혈 기간이 변할 수 있습니다.'),
+            React.createElement('p', { className: 'pl-4' }, '여성 5명 중 1명에서 무월경이 발생할 수 있으며, 여성 5명 중 다른 1명은 출혈이 반복되거나 다량의 출혈을 보였습니다. 일반적으로는 시간이 지남에 따라 출혈은 감소하는 경향이 있습니다.')
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '약물 삽입 부위의 이상반응 가능성'),
+            React.createElement('p', { className: 'pl-4' }, '임상시험에서 여성의 8.6%가 삽입부위 통증을 경험했고, 3.3%는 삽입부위에 멍이 생김, 기타 부작용으로는 홍반(3.0%), 경결(2.0%), 종창(1.0%), 부종(0.7%) 등이 보고되었습니다.')
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '시술 관련 부작용'),
+            React.createElement('p', { className: 'pl-4' }, '드물게 시술 도중 혹은 시술 후에 혈관이나 신경을 자극하여 통증, 부종, 멍 등이 발생할 수 있습니다.'),
+            React.createElement('p', { className: 'pl-4' }, '피하조직 내 깊이 삽입되거나 빠지지 않는 경우 초음파 등의 영상장비를 이용한 확인 또는 제거 수술이 필요할 수 있습니다.')
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '자궁외임신'),
+            React.createElement('p', { className: 'pl-4' }, '드물게 자궁외임신이 발생할 수 있습니다.')
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '복합 경구피임제 관련 부작용'),
+            React.createElement('p', { className: 'pl-4' }, '복합 경구피임제 사용 중인 여성에게 나타나는 유사한 이상반응이 나타날 수 있습니다.'),
+            React.createElement('p', { className: 'pl-4' }, '예: 두통, 체중 증가, 유방통증, 우울감, 복부팽만감, 여드름, 기미 등')
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '국내 시판 후 조사 결과 (685명 대상)'),
+            React.createElement('p', { className: 'pl-4' }, '전체의 49.1%가 이상반응을 경험했고, 가장 흔한 이상반응은:'),
+            React.createElement('ul', { className: 'list-disc list-inside space-y-1 pl-8' },
+              React.createElement('li', null, '출혈 (34.5%)'),
+              React.createElement('li', null, '무월경 (4.7%)'),
+              React.createElement('li', null, '체중증가 (3.8%)'),
+              React.createElement('li', null, '여드름 (2.5%)'),
+              React.createElement('li', null, '복통 (2.3%)'),
+              React.createElement('li', null, '기타 이상반응: 두드러기, 비염, 간기능 이상 등')
+            )
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '기타 보고된 이상반응'),
+            React.createElement('p', { className: 'pl-4' }, '정서 변화, 식욕 증가 또는 감소, 구역, 피부 트러블, 유방 압통'),
+            React.createElement('p', { className: 'pl-4' }, '질염, 질 분비물 증가, 시야 흐림, 골반통 등')
+          )
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '본인의 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 임플라논 피하삽입 피임제 시술과 관련된 위의 내용을 충분히 이해하였으며, 이에 동의합니다.')
+      )
+    );
+
+    const IudConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '1. 발생 가능한 부작용'),
+        React.createElement('ol', { className: 'list-decimal list-inside space-y-3 pl-4 text-gray-600' },
+          React.createElement('li', null,
+            React.createElement('strong', null, '월경 출혈 양상 변화'),
+            React.createElement('p', { className: 'pl-4' }, '자궁내피임기구는 월경 출혈이나 월경 관련 통증을 증가시킬 수 있습니다.')
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '골반염 가능성'),
+            React.createElement('p', { className: 'pl-4' }, '자궁내피임기구 삽입 초기 1년 동안 골반염 비율이 증가할 수 있으며, 삽입 전에 성병이 있는 경우 위험이 더 커집니다.'),
+            React.createElement('p', { className: 'pl-4' }, '심한 경우 골반 내 감염으로 인한 난임, 자궁외임신의 원인이 될 수 있습니다.')
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '기구 탈출 (Expulsion)'),
+            React.createElement('p', { className: 'pl-4' }, '피임기구가 자궁 내에서 완전히 또는 부분적으로 빠져나올 수 있으며, 이는 통증이나 비정상 출혈 등의 증상으로 나타날 수 있습니다.')
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '천공'),
+            React.createElement('p', { className: 'pl-4' }, '자궁 또는 자궁경부에 기구가 구멍을 내고 삽입되는 드문 합병증으로, 대부분 시술 중 발생하며 즉시 발견되지 않는 경우 자궁내피임기구 제거 수술이 필요할 수 있습니다.')
+          ),
+          React.createElement('li', null,
+            React.createElement('strong', null, '자궁외 임신'),
+            React.createElement('p', { className: 'pl-4' }, '자궁내피임기구를 사용하는 중에도 자궁외임신이 발생할 수 있으나, 사용하지 않는 여성보다 확률은 낮습니다.')
+          )
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '2. 요약'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '월경출혈 증가'),
+          React.createElement('li', null, '월경곤란'),
+          React.createElement('li', null, '골반염'),
+          React.createElement('li', null, '기구 탈출, 통증'),
+          React.createElement('li', null, '자궁천공'),
+          React.createElement('li', null, '드물게 삽입 상태에서 임신 시 자궁외임신 발생 가능')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '3. 사용 관련 주의사항'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '자궁내피임기구는 사용 중 통증, 출혈, 감염 등의 이상반응이 발생할 수 있습니다.'),
+          React.createElement('li', null, '정기적인 검진이 권장되며, 이상증상이 있을 경우 즉시 의료진의 진료를 받으셔야 합니다.'),
+          React.createElement('li', null, '감염, 출혈, 탈출, 천공, 임신 등의 이상 사례는 시판 후 보고된 바 있습니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '본인의 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 자궁내 장치(루프) 시술과 관련된 위의 내용을 충분히 이해하였으며, 이에 동의합니다.')
+      )
+    );
+
+    const DandCConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '1. 수술의 목적'),
+        React.createElement('p', { className: 'text-gray-600' }, '자궁 소파수술(Dilatation & Curettage)은 다음과 같은 경우 시행됩니다.'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '자궁 내 태아의 유산 혹은 잔류 조직 제거'),
+          React.createElement('li', null, '비정상 자궁출혈(불규칙한 출혈, 과다 출혈 등)의 원인 진단'),
+          React.createElement('li', null, '자궁 내 막의 질환(증식증, 용종, 암 등)의 조직검사 목적'),
+          React.createElement('li', null, '기타 진단적 또는 치료적 필요에 따라 시행')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '2. 수술 방법'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '자궁경부를 확장한 후, 소파기(큐렛)를 이용하여 자궁 내막 또는 태반조직 등을 긁어내는 시술입니다.'),
+          React.createElement('li', null, '대부분 전신 또는 수면 마취하에 시행됩니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '3. 발생 가능한 합병증 및 부작용'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '자궁천공(소파기 또는 확장기 등에 의해 자궁벽이 뚫릴 수 있음)'),
+          React.createElement('li', null, '자궁 내 막 유착(아셔만 증후군, Asherman syndrome)'),
+          React.createElement('li', null, '감염(자궁내막염, 골반염 등)'),
+          React.createElement('li', null, '과다출혈'),
+          React.createElement('li', null, '마취 관련 부작용(구토, 어지럼, 저혈압 등)'),
+          React.createElement('li', null, '자궁경부 손상, 자궁수축으로 인한 통증')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '4. 수술 후 주의사항'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '1~2주간 소량의 질 출혈 또는 하복부 통증이 있을 수 있으며,'),
+          React.createElement('li', null, '감염 예방을 위해 일정 기간 성관계, 질세척, 탐폰 사용은 삼가야 합니다.'),
+          React.createElement('li', null, '고열, 지속적인 복통, 악취 나는 질 분비물이 발생 시 즉시 병원 방문이 필요합니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '5. 대체 가능한 방법 안내'),
+        React.createElement('p', { className: 'text-gray-600' }, '자궁 소파수술은 약물적 유산(미프진 등)이나 경과관찰 등의 방법으로 대체될 수 있으나, 이는 환자의 상태와 진단에 따라 제한될 수 있습니다.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '본인의 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 자궁 소파수술(D&C)과 관련된 위의 내용을 충분히 이해하였으며, 이에 동의합니다.')
+      )
+    );
+
+    const YazConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '적응증'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '피임'),
+          React.createElement('li', null, '여드름 (미 FDA 승인)')
+        ),
+        React.createElement('p', { className: 'text-sm text-gray-500 pl-4' }, '*고압 생리통 / 생리전 불쾌 장애 / 생리과다 개선에도 효과가 있습니다.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '금기사항'),
+        React.createElement('p', { className: 'text-sm text-gray-500 mb-2' }, '(해당 시 반드시 의료진과 상의 바랍니다)'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '복수 가능 부작용, 신기능 부전, 과호르몬혈증'),
+          React.createElement('li', null, '유방암 환자 또는 유방암의 의심되는 환자'),
+          React.createElement('li', null, '3개월 내 출산 또는 유산을 한 이력이 있는 환자'),
+          React.createElement('li', null, '뇌졸중 및 혈전 과거력'),
+          React.createElement('li', null, '혈관 정체성 혈전증 병력이 있는 환자'),
+          React.createElement('li', null, '원인불명의 질출혈이 있는 환자'),
+          React.createElement('li', null, '간기능장애 또는 담즙 정체 환자'),
+          React.createElement('li', null, '임신 중이거나 임신 가능성이 있는 환자'),
+          React.createElement('li', null, '이유 없는 고혈압 환자'),
+          React.createElement('li', null, '심각한 편두통 환자'),
+          React.createElement('li', null, '당뇨로 합병증이 있는 환자'),
+          React.createElement('li', null, '암환자나 암이 의심되는 환자'),
+          React.createElement('li', null, '심각한 심장 또는 판막 질환'),
+          React.createElement('li', null, '심방세동, 서맥증'),
+          React.createElement('li', null, '혈중 고지질혈증 및 혈전 위험 환자')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '주의사항'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '경구 피임약을 복용하는 흡연자는 심혈관계 부작용 위험 증가'),
+          React.createElement('li', null, '35세 이상 여성은 특히 주의'),
+          React.createElement('li', null, '복용 중 중단 시 생리 변화가 올 수 있음'),
+          React.createElement('li', null, '복용 중 과다 출혈, 이상 출혈이 있는 경우 의료진 상담')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '부작용'),
+        React.createElement('div', { className: 'pl-4 space-y-2' },
+          React.createElement('h4', { className: 'text-lg font-medium text-gray-600' }, '① 일반적인 부작용'),
+          React.createElement('ul', { className: 'list-disc list-inside space-y-1 pl-4 text-gray-600' },
+            React.createElement('li', null, React.createElement('strong', null, '내분비계:'), ' 체중 변화'),
+            React.createElement('li', null, React.createElement('strong', null, '위장관계:'), ' 복통, 오심, 위경련, 구토'),
+            React.createElement('li', null, React.createElement('strong', null, '신경계:'), ' 두통, 우울증'),
+            React.createElement('li', null, React.createElement('strong', null, '생식계:'), ' 불규칙 출혈, 유방통, 유방 압통'),
+            React.createElement('li', null, React.createElement('strong', null, '피부:'), ' 발진, 가려움')
+          )
+        ),
+        React.createElement('div', { className: 'pl-4 space-y-2 mt-4' },
+          React.createElement('h4', { className: 'text-lg font-medium text-gray-600' }, '② 심각한 부작용'),
+          React.createElement('ul', { className: 'list-disc list-inside space-y-1 pl-4 text-gray-600' },
+            React.createElement('li', null, React.createElement('strong', null, '심혈관계:'), ' 동맥 혈전 색전증, 고혈압, 심근경색, 혈전 정맥염'),
+            React.createElement('li', null, React.createElement('strong', null, '간:'), ' 간염, 담즙 정체'),
+            React.createElement('li', null, React.createElement('strong', null, '신경계:'), ' 뇌졸중, 뇌혈전'),
+            React.createElement('li', null, React.createElement('strong', null, '호흡기계:'), ' 폐색전')
+          )
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '본인의 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 경구피임약(야즈) 복용과 관련된 위의 내용을 충분히 이해하였으며, 이에 동의합니다.')
+      )
+    );
+
+    const UlipristalConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '1. 유리프리스탈 사후피임약의 특징'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '성관계 후 120시간(5일)까지 약 95%의 피임 효과가 있습니다.'),
+          React.createElement('li', null, '생리 예정일에 생리가 없으시면 내원하시거나 임신테스트를 꼭 하시기 바랍니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '2. 유리프리스탈 사후피임약의 이상반응'),
+        React.createElement('div', { className: 'pl-4 space-y-2' },
+          React.createElement('h4', { className: 'text-lg font-medium text-gray-600' }, '1. 기본 이상반응'),
+          React.createElement('p', { className: 'text-gray-600 pl-4' }, '기본 저하 / 두통 / 현기증 / 구역질 / 복통 / 구토 / 근육통 / 요통 / 월경통 / 골반통 / 유방압통 / 피로')
+        ),
+        React.createElement('div', { className: 'pl-4 space-y-2 mt-4' },
+          React.createElement('h4', { className: 'text-lg font-medium text-gray-600' }, '2. 월경 변화 관련'),
+          React.createElement('ul', { className: 'list-disc list-inside space-y-1 pl-4 text-gray-600' },
+            React.createElement('li', null, '3상 임상시험에서 74.6%의 여성은 월경 예정일 혹은 ±7일 이내에 월경을 경험함'),
+            React.createElement('li', null, '6.8%는 월경 예정일 기준 7일 이전에,'),
+            React.createElement('li', null, '18.5%는 월경 예정일 기준 7일 이후에 월경이 나타남'),
+            React.createElement('li', null, '20일 이상 지연된 경우는 4%였음')
+          )
+        ),
+        React.createElement('div', { className: 'pl-4 space-y-2 mt-4' },
+          React.createElement('h4', { className: 'text-lg font-medium text-gray-600' }, '3. 출혈 관련'),
+          React.createElement('ul', { className: 'list-disc list-inside space-y-1 pl-4 text-gray-600' },
+            React.createElement('li', null, '일부 여성(8.7%)은 평균 2.4일간의 월경 사이 출혈이 나타났으며,'),
+            React.createElement('li', null, '88.2%는 정상 출혈 양상을 보였고,'),
+            React.createElement('li', null, '0.4%는 출혈량이 상대적으로 많았음')
+          )
+        ),
+        React.createElement('div', { className: 'pl-4 space-y-2 mt-4' },
+          React.createElement('h4', { className: 'text-lg font-medium text-gray-600' }, '4. 복용 횟수와 안전성'),
+          React.createElement('ul', { className: 'list-disc list-inside space-y-1 pl-4 text-gray-600' },
+            React.createElement('li', null, '3상 임상시험에서 총 828명의 여성 중 1회 이상 복용한 여성이 대부분이었으며'),
+            React.createElement('li', null, '2회 투여: 73명'),
+            React.createElement('li', null, '3회 투여: 9명'),
+            React.createElement('li', null, '이들 중에서도 경증도 이상반응과 월경기간, 양상, 빈도에서 큰 차이는 없었음')
+          )
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '본인의 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 사후피임약(유리프리스탈 제제) 복용과 관련된 위의 내용을 충분히 이해하였으며, 이에 동의합니다.')
+      )
+    );
+
+    const LevonorgestrelConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '1. 레보노게스트렐 사후피임약의 특징'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '24시간 이내 복용 시 피임효과 약 95%'),
+          React.createElement('li', null, '24~48시간 이내 복용 시 약 85%'),
+          React.createElement('li', null, '48~72시간 이내 복용 시 약 58%')
+        ),
+        React.createElement('p', { className: 'text-sm text-red-600 pl-4 mt-2' }, '※ 생리 예정일에 생리가 없으시면 내원하시거나 임신테스트를 꼭 하시기 바랍니다.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '2. 레보노게스트렐 사후피임약의 이상반응'),
+        React.createElement('table', { className: 'w-full border-collapse border border-gray-300 text-sm' },
+          React.createElement('thead', { className: 'bg-gray-100' },
+            React.createElement('tr', null,
+              React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '구분'),
+              React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '매우 자주 (1/10 이상)'),
+              React.createElement('th', { className: 'border border-gray-300 p-2 text-left font-semibold text-gray-900' }, '자주 (1/100 ~ 1/10)')
+            )
+          ),
+          React.createElement('tbody', null,
+            createTableRow(['신경계', '어지러움, 두통', '']),
+            createTableRow(['소화기계', '구역, 약한 복통', '설사, 구토']),
+            createTableRow(['생식계 및 유방', '자궁통, 유방 민감감, 월경의 지연·다량의 월경량·출혈↑', '월경통']),
+            createTableRow(['전신', '피로', ''])
+          )
+        ),
+        React.createElement('h4', { className: 'text-lg font-medium text-gray-600 mt-4' }, '기타 주의사항'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '대개 위의 이상반응은 약 복용 후 48시간 이내에 사라짐'),
+          React.createElement('li', null, '약 30%에서 유방 긴장감, 점적 출혈, 월경 시 출혈 증가 등이 나타날 수 있으며 다음 생리까지 지속될 수 있음'),
+          React.createElement('li', null, '피부 과민반응 사례가 보고됨'),
+          React.createElement('li', null, '시판 후 조사 중 드물게 혈전색전증 발생 사례 보고됨')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '본인의 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 사후피임약(레보노게스트렐) 복용과 관련된 위의 내용을 충분히 이해하였으며, 이에 동의합니다.')
+      )
+    );
+
+    const InfertilityInjectionConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '1. 발생 가능한 부작용'),
+        React.createElement('ol', { className: 'list-decimal list-inside space-y-3 pl-4 text-gray-600' },
+          React.createElement('li', null, React.createElement('strong', null, '비뇨생식기계'),
+            React.createElement('p', { className: 'pl-4' }, '파괴성 출혈, 점적출혈, 월경량 변화'),
+            React.createElement('p', { className: 'pl-4' }, '무월경, 자궁경부 미란, 경부분비물 변화')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '유방'),
+            React.createElement('p', { className: 'pl-4' }, '유방의 변화, 유두통증')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '과민증'),
+            React.createElement('p', { className: 'pl-4' }, '발진 등 증상이 나타날 수 있으며, 이럴 경우 투여를 중지합니다.')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '피부'),
+            React.createElement('p', { className: 'pl-4' }, '간반, 흑피증, 가려움증'),
+            React.createElement('p', { className: 'pl-4' }, '드물게 알레르기성 발진, 여드름, 탈모증, 남성형 다모증')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '간 기능'),
+            React.createElement('p', { className: 'pl-4' }, '담즙울체성 황달'),
+            React.createElement('p', { className: 'pl-4' }, 'AST, ALT 상승 (감염 또는 약물로 인한 경우는 휴약 및 적절한 치료 필요)')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '소화기계'),
+            React.createElement('p', { className: 'pl-4' }, '구역, 구토, 설사')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '중추신경계'),
+            React.createElement('p', { className: 'pl-4' }, '우울증, 불면증, 졸음, 발열, 편두통, 두통, 어지러움, 권태감')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '눈'),
+            React.createElement('p', { className: 'pl-4' }, '시력 소실, 복시, 망막혈관병')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '투여부위'),
+            React.createElement('p', { className: 'pl-4' }, '국소반응(통증, 발적, 경결)')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '기타'),
+            React.createElement('p', { className: 'pl-4' }, '부종, 체중 증가 또는 감소, 이화(Catabolism)')
+          ),
+          React.createElement('li', null, React.createElement('strong', null, '주사부위 관련'),
+            React.createElement('p', { className: 'pl-4' }, '주사부위 통증과'),
+            React.createElement('p', { className: 'pl-4' }, '딱딱해지는 현상,'),
+            React.createElement('p', { className: 'pl-4' }, '이상감각, 하지마비 등')
+          )
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '본인의 동의'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 타원 불임 시술용 주사와 관련된 위의 내용을 충분히 이해하였으며, 이에 동의합니다.')
+      )
+    );
+
+    const LabiaplastyClitopexyConsentContent = React.createElement(
+      React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '수술명: 소음순 성형술 (Labiaplasty) 및 음핵 거상술 (Clitopexy)')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '2. 수술의 목적 및 내용'),
+        React.createElement('div', { className: 'pl-4 space-y-4 text-gray-600' },
+          React.createElement('div', null,
+            React.createElement('h4', { className: 'text-lg font-medium text-gray-700 mb-1' }, '소음순 성형술:'),
+            React.createElement('p', null, '비대하거나 비대칭적인 소음순의 모양을 교정하기 위해 조직의 일부를 절제하고 봉합하는 수술입니다. 미만성 통증, 잦은 질염, 성교통, 일상생활의 불편함 등을 개선하는 것이 목적입니다.')
+          ),
+          React.createElement('div', null,
+            React.createElement('h4', { className: 'text-lg font-medium text-gray-700 mb-1' }, '음핵 거상술:'),
+            React.createElement('p', null, '음핵을 덮고 있는 과도한 포피(주름)를 제거하거나 끌어올려 노출시키는 수술입니다. 위생 문제(분비물 축적)를 개선하고, 감각 둔화를 호전시키며, 미용적 개선을 목적으로 합니다.')
+          )
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '3. 발생 가능한 합병증 및 후유증'),
+        React.createElement('p', { className: 'text-sm text-gray-500 italic mb-4' }, '수술 후 다음과 같은 합병증이 발생할 수 있으며, 이는 의료진의 과실이 아닌 수술의 일반적인 특성이나 환자의 체질적 요인에 의해 발생할 수 있습니다.'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, React.createElement('strong', null, '출혈, 멍, 부종:'), ' 수술 부위에 일시적인 출혈, 멍, 붓기가 발생할 수 있습니다. 드물게 혈종이 발생하여 지혈을 위한 추가 시술이 필요할 수 있습니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '감염 및 염증:'), ' 수술 부위의 염증이나 감염이 발생할 수 있으며, 이 경우 항생제 치료나 추가적인 소독이 필요할 수 있습니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '상처 벌어짐 (지연 치유):'), ' 마찰이나 장력, 체질에 의해 봉합 부위가 벌어질 수 있으며, 필요시 재봉합 수술을 시행할 수 있습니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '비대칭 및 흉터:'), ' 수술 후 양쪽 소음순의 모양이나 크기가 완벽한 대칭을 이루지 않을 수 있습니다. 개인의 살성(켈로이드 체질 등)에 따라 상처 부위가 딱딱해지거나 흉터가 남을 수 있습니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '감각 이상:'), ' 음핵 및 주변부의 신경이 미세하게 손상되어 일시적 또는 영구적인 감각 저하나 과민 반응이 나타날 수 있습니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '재수술 가능성:'), ' 수술 후 결과에 대한 불만족이나 상기 합병증의 발생 시 2차 교정 수술이 필요할 수 있습니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '4. 주의사항'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '수술 후 약 4~6주간은 격렬한 운동, 사우나, 통목욕, 성관계 등을 피해야 합니다.'),
+          React.createElement('li', null, '처방된 약을 규칙적으로 복용하고, 병원에서 안내한 소독 및 관리 방법을 철저히 준수해야 합니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '5. 대체 가능한 치료 및 수술을 받지 않을 경우의 결과'),
+        React.createElement('p', { className: 'text-gray-600' }, '본 수술은 환자의 자발적 선택에 의한 체형 교정 및 증상 완화 목적의 수술이므로, 특별한 보존적 대체 치료법은 없습니다. 수술을 받지 않을 경우 현재의 불편함이나 증상이 지속될 수 있습니다.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '6. 동의 및 서명'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 주치의로부터 상기 수술의 목적, 방법, 발생 가능한 합병증 및 주의사항에 대해 충분하고 명확한 설명을 들었으며, 모든 궁금한 점에 대해 답변을 받았습니다. 본인은 본 수술을 받을 것을 자발적으로 동의합니다.')
+      )
+    );
+
+    const BotoxSquareJawConsentContent = React.createElement(React.Fragment, null,
+      React.createElement('div', { className: 'space-y-4' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '1. 시술의 목적'),
+        React.createElement('p', { className: 'text-gray-600' }, '보톡스(보툴리눔 톡신) 시술은 안면 표정근의 과도한 수축으로 인한 주름(이마, 미간, 눈가 등)을 완화하거나, 저작근(사각턱)의 볼륨을 줄여 윤곽을 부드럽게 개선하기 위해 시행됩니다.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '2. 시술 과정'),
+        React.createElement('p', { className: 'text-gray-600' }, '해당 부위에 국소 마취 크림을 도포하거나 얼음찜질 후, 미세한 바늘을 이용하여 적절한 용량의 보톡스를 근육에 직접 주사합니다. 시술 시간은 보통 5~15분 정도 소요됩니다.')
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '3. 발생 가능한 합병증 및 후유증'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, React.createElement('strong', null, '통증, 출혈, 멍, 붓기:'), ' 주사 부위에 일시적인 통증, 출혈, 멍, 가벼운 붓기가 발생할 수 있으며 대개 수일 내에 호전됩니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '안면 비대칭 및 표정 어색함:'), ' 근육의 반응 차이에 따라 일시적인 비대칭이나 표정 지을 때의 어색함, 무거운 느낌이 들 수 있습니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '두통 및 알레르기 반응:'), ' 드물게 경미한 두통이나 주사제 성분에 대한 알레르기 반응(발적, 가려움증 등)이 나타날 수 있습니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '안검하수(눈꺼풀 처짐) 또는 사무라이 눈썹:'), ' 이마나 미간 주사 시 약물이 원치 않는 근육으로 퍼질 경우 눈꺼풀이 무겁게 느껴지거나 눈썹 모양이 변할 수 있으나, 시간이 지나면 자연 회복됩니다.'),
+          React.createElement('li', null, React.createElement('strong', null, '저작 기능 약화 (사각턱 시술 시):'), ' 딱딱하거나 질긴 음식을 씹을 때 일시적으로 턱에 힘이 빠지는 느낌을 받을 수 있습니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '4. 주의사항'),
+        React.createElement('ul', { className: 'list-disc list-inside space-y-2 pl-4 text-gray-600' },
+          React.createElement('li', null, '시술 후 4시간 동안은 눕지 말고 바른 자세를 유지하며, 시술 부위를 문지르거나 강하게 마사지하지 마십시오.'),
+          React.createElement('li', null, '시술 후 1주일간은 사우나, 찜질방, 격렬한 운동, 음주 및 흡연을 피하는 것이 좋습니다.'),
+          React.createElement('li', null, '사각턱 시술 후에는 껌이나 오징어 등 질기고 딱딱한 음식을 씹는 것을 자제해야 효과가 오래 유지됩니다.'),
+          React.createElement('li', null, '보톡스의 효과는 보통 시술 후 3~7일(사각턱의 경우 2~4주)부터 나타나며, 개인차가 있으나 대개 3~6개월 정도 지속됩니다.')
+        )
+      ),
+      React.createElement('div', { className: 'space-y-4 mt-6' },
+        React.createElement('h3', { className: 'text-xl font-semibold text-gray-700' }, '5. 동의 및 서명'),
+        React.createElement('p', { className: 'text-gray-600' }, '본인은 의료진으로부터 상기 시술의 목적, 방법, 발생 가능한 합병증 및 주의사항에 대해 충분한 설명을 들었으며, 시술 효과와 지속 기간에 개인차가 있음을 이해하고 본 시술에 동의합니다.')
+      )
+    );
+
+    const CONSENT_FORMS = [
+      { id: 'medical-info', title: '의료 정보 제공 및 상담 동의서', content: MedicalInfoConsentContent },
+      { id: 'non-covered-item', title: '비급여 항목 동의서', content: NonCoveredItemConsentContent },
+      { id: 'mirena-procedure', title: '미레나 시술 동의서', content: MirenaConsentContent },
+      { id: 'shingles-vaccine', title: '대상포진 예방접종 동의서', content: ShinglesVaccineConsentContent },
+      { id: 'hpv-vaccine', title: '자궁경부암 예방접종 동의서', content: CervicalCancerVaccineConsentContent },
+      { id: 'cervical-cancer-cytology-hpv', title: '자궁경부암 세포검사 또는 HPV 검사 동의서', content: CervicalCancerCytologyHpvConsentContent },
+      { id: 'implanon-procedure', title: '임플라논 피하삽입 피임제 시술 동의서 | 설명서', content: ImplanonConsentContent },
+      { id: 'iud-procedure', title: '자궁내 장치(루프) 시술 동의서 | 설명서', content: IudConsentContent },
+      { id: 'd-and-c-procedure', title: '자궁 소파수술(D&C) 동의서 | 설명서', content: DandCConsentContent },
+      { id: 'yaz-oral-contraceptive', title: '경구피임약(야즈) 복용 동의서 | 설명서', content: YazConsentContent },
+      { id: 'ulipristal-postcoital-pill', title: '사후피임약(유리프리스탈 제제) 동의서 | 설명서', content: UlipristalConsentContent },
+      { id: 'levonorgestrel-postcoital-pill', title: '사후피임약(레보노게스트렐) 동의서 | 설명서', content: LevonorgestrelConsentContent },
+      { id: 'infertility-injection', title: '타원 불임 시술용 주사 동의서', content: InfertilityInjectionConsentContent },
+      { id: 'labiaplasty-clitopexy', title: '소음순 성형술 (Labiaplasty) 및 음핵 거상술 (Clitopexy) 동의서', content: LabiaplastyClitopexyConsentContent },
+      { id: 'botox-square-jaw', title: '보톡스 안면 주름과 사각턱 시술 동의서', content: BotoxSquareJawConsentContent }
+    ];
+    // === END: constants.ts ===
+
+
+    // === START: components/SignaturePad.tsx ===
+    const SignaturePadComponent = (props, ref) => {
+      const canvasRef = useRef(null);
+      const isDrawingRef = useRef(false);
+      const lastPositionRef = useRef(null);
+
+      const getCanvasContext = useCallback(() => {
+        return canvasRef.current?.getContext('2d') ?? null;
+      }, []);
+
+      const getCoordinates = (event) => {
+        const canvas = canvasRef.current;
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        if (event.touches && event.touches.length > 0) {
+          return { x: event.touches[0].clientX - rect.left, y: event.touches[0].clientY - rect.top };
+        }
+        if (event instanceof MouseEvent) {
+          return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        }
+        return null;
+      }
+
+      const startDrawing = useCallback((event) => {
+        event.preventDefault();
+        const coords = getCoordinates(event);
+        if (!coords) return;
+        isDrawingRef.current = true;
+        lastPositionRef.current = coords;
+      }, []);
+
+      const draw = useCallback((event) => {
+        event.preventDefault();
+        if (!isDrawingRef.current) return;
+        const context = getCanvasContext();
+        const currentPosition = getCoordinates(event);
+        if (!context || !currentPosition || !lastPositionRef.current) return;
+        context.beginPath();
+        context.moveTo(lastPositionRef.current.x, lastPositionRef.current.y);
+        context.lineTo(currentPosition.x, currentPosition.y);
+        context.stroke();
+        lastPositionRef.current = currentPosition;
+      }, [getCanvasContext]);
+
+      const stopDrawing = useCallback(() => {
+        isDrawingRef.current = false;
+        lastPositionRef.current = null;
+      }, []);
+
+      const clearSignature = useCallback(() => {
+        const canvas = canvasRef.current;
+        const context = getCanvasContext();
+        if (canvas && context) {
+          context.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }, [getCanvasContext]);
+
+      const getSignatureDataUrl = useCallback(() => {
+        return canvasRef.current?.toDataURL('image/png');
+      }, []);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const context = getCanvasContext();
+        if (context) {
+          context.strokeStyle = '#000000';
+          context.lineWidth = 2;
+          context.lineCap = 'round';
+          context.lineJoin = 'round';
+        }
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseleave', stopDrawing);
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        canvas.addEventListener('touchend', stopDrawing);
+        return () => {
+          canvas.removeEventListener('mousedown', startDrawing);
+          canvas.removeEventListener('mousemove', draw);
+          canvas.removeEventListener('mouseup', stopDrawing);
+          canvas.removeEventListener('mouseleave', stopDrawing);
+          canvas.removeEventListener('touchstart', startDrawing);
+          canvas.removeEventListener('touchmove', draw);
+          canvas.removeEventListener('touchend', stopDrawing);
+        };
+      }, [startDrawing, draw, stopDrawing, getCanvasContext]);
+
+      useImperativeHandle(ref, () => ({
+        clearSignature,
+        getSignatureDataUrl
+      }));
+
+      return React.createElement('div', { className: "relative w-full max-w-md" },
+        React.createElement('canvas', { ref: canvasRef, width: "400", height: "150", className: "bg-white border-2 border-black rounded-lg cursor-crosshair touch-none" }),
+        React.createElement('button', { type: "button", onClick: clearSignature, className: "absolute top-2 right-2 bg-gray-200 text-gray-600 hover:bg-gray-300 text-xs font-semibold py-1 px-2 rounded-md" }, '지우기')
+      );
+    };
+    const SignaturePad = forwardRef(SignaturePadComponent);
+    // === END: components/SignaturePad.tsx ===
+
+
+    // === START: components/ConsentFormDisplay.tsx ===
+    const ConsentFormDisplay = forwardRef(({ form }, ref) => {
+      const [patientName, setPatientName] = useState('');
+      const [recordNumber, setRecordNumber] = useState('');
+      const [date, setDate] = useState({ year: '', month: '', day: '' });
+      const signaturePadRef = useRef(null);
+
+      useEffect(() => {
+        const today = new Date();
+        setDate({
+          year: String(today.getFullYear()),
+          month: String(today.getMonth() + 1).padStart(2, '0'),
+          day: String(today.getDate()).padStart(2, '0'),
+        });
+      }, []);
+
+      useImperativeHandle(ref, () => ({
+        getConsentData: () => ({
+          patientName,
+          recordNumber,
+          date,
+          signatureDataUrl: signaturePadRef.current?.getSignatureDataUrl(),
+        }),
+      }));
+
+      return React.createElement('article', { id: `consent-form-${form.id}`, className: "bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-slate-200/80 text-slate-800 leading-relaxed" },
+        React.createElement('h2', { className: "text-2xl sm:text-3xl font-bold text-center mb-8 pb-4 border-b-2 border-slate-200 text-slate-800" }, form.title),
+        React.createElement('section', { className: "mb-8 p-5 bg-slate-50/80 rounded-xl border border-slate-200" },
+          React.createElement('h3', { className: "text-lg font-semibold text-slate-700 mb-4" }, '환자 정보'),
+          React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-2 gap-6" },
+            React.createElement('div', { className: "flex items-center" },
+              React.createElement('label', { htmlFor: `patientName-${form.id}`, className: "font-medium w-24 text-slate-700" }, '성명:'),
+              React.createElement('input', { id: `patientName-${form.id}`, type: "text", value: patientName, onChange: (e) => setPatientName(e.target.value), className: "flex-1 p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-slate-800" })
+            ),
+            React.createElement('div', { className: "flex items-center" },
+              React.createElement('label', { htmlFor: `recordNumber-${form.id}`, className: "font-medium w-24 text-slate-700" }, '병록번호:'),
+              React.createElement('input', { id: `recordNumber-${form.id}`, type: "text", value: recordNumber, onChange: (e) => setRecordNumber(e.target.value), className: "flex-1 p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 text-slate-800" })
+            )
+          )
+        ),
+        React.createElement('section', { className: "space-y-8 mb-10" }, form.content),
+        React.createElement('section', { className: "mt-12 pt-8 border-t-2 border-slate-200" },
+          React.createElement('div', { className: "flex flex-col md:flex-row justify-between items-start md:items-end gap-8" },
+            React.createElement('div', { className: "w-full md:w-auto" },
+              React.createElement('label', { className: "block text-lg font-semibold mb-2" }, '서명:'),
+              React.createElement(SignaturePad, { ref: signaturePadRef })
+            ),
+            React.createElement('div', { className: "flex items-center space-x-2 text-lg" },
+              React.createElement('input', { type: "text", value: date.year, onChange: e => setDate(d => ({ ...d, year: e.target.value })), className: "w-20 p-2 bg-white border border-black rounded-md text-center" }),
+              React.createElement('span', null, '년'),
+              React.createElement('input', { type: "text", value: date.month, onChange: e => setDate(d => ({ ...d, month: e.target.value })), className: "w-16 p-2 bg-white border border-black rounded-md text-center" }),
+              React.createElement('span', null, '월'),
+              React.createElement('input', { type: "text", value: date.day, onChange: e => setDate(d => ({ ...d, day: e.target.value })), className: "w-16 p-2 bg-white border border-black rounded-md text-center" }),
+              React.createElement('span', null, '일')
+            )
+          )
+        )
+      );
+    });
+    // === END: components/ConsentFormDisplay.tsx ===
+
+
+    // === START: components/ConsentFormSelector.tsx ===
+    const ConsentFormSelector = ({ forms, selectedFormIds, onToggle, onReorder }) => {
+      const [isEditMode, setIsEditMode] = useState(false);
+      return React.createElement('div', { className: "bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200/80" },
+        React.createElement('div', { className: "flex justify-between items-center border-b border-slate-200 pb-4 mb-6" },
+          React.createElement('h2', { className: "text-xl sm:text-2xl font-semibold text-slate-800" }, '동의서 목록'),
+          React.createElement('button', { 
+            className: `text-sm font-medium px-3 py-1.5 rounded-lg transition-colors ${isEditMode ? 'bg-teal-100 text-teal-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`, 
+            onClick: () => setIsEditMode(!isEditMode) 
+          }, isEditMode ? '순서 편집 완료' : '목록 순서 편집')
+        ),
+        React.createElement('div', { className: "space-y-4 max-h-[60vh] overflow-y-auto pr-2" },
+          forms.map((form, index) =>
+            React.createElement('div', { key: form.id, className: "flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100" },
+              React.createElement('label', { className: "flex items-center cursor-pointer flex-1" },
+                React.createElement('input', { type: "checkbox", className: "h-5 w-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500", checked: selectedFormIds.includes(form.id), onChange: () => onToggle(form.id) }),
+                React.createElement('span', { className: "ml-4 text-slate-700 font-medium" }, form.title)
+              ),
+              isEditMode && React.createElement('div', { className: "flex space-x-1 ml-4" },
+                React.createElement('button', { 
+                  className: "p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-md disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400", 
+                  disabled: index === 0, 
+                  onClick: () => onReorder(index, 'up') 
+                }, '▲'),
+                React.createElement('button', { 
+                  className: "p-1.5 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded-md disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400", 
+                  disabled: index === forms.length - 1, 
+                  onClick: () => onReorder(index, 'down') 
+                }, '▼')
+              )
+            )
+          )
+        )
+      );
+    };
+    // === END: components/ConsentFormSelector.tsx ===
+
+
+    // === START: App.tsx ===
+    const App = () => {
+      const [selectedFormIds, setSelectedFormIds] = useState([]);
+      const [isSubmitting, setIsSubmitting] = useState(false);
+      const formRefs = useRef({});
+
+      const [orderedFormIds, setOrderedFormIds] = useState(() => {
+        const saved = localStorage.getItem('consentFormOrder');
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            const validIds = parsed.filter(id => CONSENT_FORMS.some(f => f.id === id));
+            const missingIds = CONSENT_FORMS.map(f => f.id).filter(id => !validIds.includes(id));
+            return [...validIds, ...missingIds];
+          } catch (e) {
+            console.error('Failed to parse saved order', e);
+          }
+        }
+        return CONSENT_FORMS.map(f => f.id);
+      });
+
+      const handleToggleForm = useCallback((formId) => {
+        setSelectedFormIds(prev =>
+          prev.includes(formId) ? prev.filter(id => id !== formId) : [...prev, formId]
+        );
+      }, []);
+
+      const handleReorderGlobal = useCallback((index, direction) => {
+        setOrderedFormIds(prev => {
+          const newIds = [...prev];
+          if (direction === 'up' && index > 0) {
+            [newIds[index - 1], newIds[index]] = [newIds[index], newIds[index - 1]];
+          } else if (direction === 'down' && index < newIds.length - 1) {
+            [newIds[index], newIds[index + 1]] = [newIds[index + 1], newIds[index]];
+          }
+          localStorage.setItem('consentFormOrder', JSON.stringify(newIds));
+          return newIds;
+        });
+      }, []);
+
+      const orderedForms = orderedFormIds.map(id => CONSENT_FORMS.find(f => f.id === id)).filter(Boolean);
+      const selectedForms = orderedForms.filter(form => selectedFormIds.includes(form.id));
+
+      selectedForms.forEach(form => {
+        if (!formRefs.current[form.id]) {
+          formRefs.current[form.id] = createRef();
+        }
+      });
+
+      const handleSubmit = async () => {
+        if (selectedForms.length === 0) {
+          alert('제출할 동의서를 선택해주세요.');
+          return;
+        }
+
+        const allFormsValid = selectedForms.every(form => {
+          const data = formRefs.current[form.id]?.current?.getConsentData();
+          return data?.patientName && data?.recordNumber;
+        });
+
+        if (!allFormsValid) {
+          alert('모든 동의서의 환자 정보(성명, 병록번호)를 입력해주세요.');
+          return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+          const firstFormId = selectedForms[0].id;
+          const firstFormData = formRefs.current[firstFormId]?.current?.getConsentData();
+
+          if (!firstFormData) {
+            alert('PDF 파일명 생성을 위한 정보를 가져올 수 없습니다.');
+            setIsSubmitting(false);
+            return;
+          }
+
+          const { patientName, recordNumber, date } = firstFormData;
+          const dateString = `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`;
+          const filename = `${recordNumber}-${patientName}-${dateString}.pdf`;
+
+          const { jsPDF } = jspdf;
+          const doc = new jsPDF('p', 'mm', 'a4');
+
+          for (let i = 0; i < selectedForms.length; i++) {
+            const form = selectedForms[i];
+            const element = document.getElementById(`consent-form-${form.id}`);
+
+            if (element) {
+              const canvas = await html2canvas(element, { scale: 2 });
+              const imgData = canvas.toDataURL('image/png');
+
+              const pdfWidth = doc.internal.pageSize.getWidth();
+              const pdfHeight = doc.internal.pageSize.getHeight();
+              const imgProps = doc.getImageProperties(imgData);
+              const imgRatio = imgProps.height / imgProps.width;
+              const effectivePdfWidth = pdfWidth - 20; // 10mm margin
+              const effectivePdfHeight = pdfHeight - 20;
+              let imgHeight = effectivePdfWidth * imgRatio;
+              let imgWidth = effectivePdfWidth;
+
+              if (imgHeight > effectivePdfHeight) {
+                imgHeight = effectivePdfHeight;
+                imgWidth = imgHeight / imgRatio;
+              }
+
+              const x = (pdfWidth - imgWidth) / 2;
+              const y = 10;
+
+              if (i > 0) {
+                doc.addPage();
+              }
+              doc.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
+            }
+          }
+
+          doc.save(filename);
+          alert('동의서가 PDF 파일로 다운로드 되었습니다.');
+
+        } catch (error) {
+          console.error("PDF generation failed:", error);
+          alert('PDF 파일 생성에 실패했습니다. 다시 시도해주세요.');
+        } finally {
+          setIsSubmitting(false);
+        }
+      };
+
+      return React.createElement('div', { className: "min-h-screen flex flex-col items-center p-4 sm:p-6 md:p-8" },
+        React.createElement('div', { className: "w-full max-w-4xl mx-auto flex flex-col min-h-screen" },
+          React.createElement('header', { className: "flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-10 py-6 border-b border-slate-200/80 print:hidden" },
+            React.createElement('div', { className: "text-center sm:text-left" },
+              React.createElement('div', { className: 'flex items-baseline gap-2' },
+                React.createElement('h1', { className: "text-3xl sm:text-4xl font-bold text-slate-800 tracking-tight" }, '동의서')
+              ),
+              React.createElement('p', { className: "text-slate-500 mt-1.5 text-sm sm:text-base" }, '작성하실 동의서를 선택해주세요.')
+            )
+          ),
+          React.createElement('main', { className: "flex-1 space-y-8" },
+            React.createElement('div', { className: 'print:hidden' },
+              React.createElement(ConsentFormSelector, { forms: orderedForms, selectedFormIds, onToggle: handleToggleForm, onReorder: handleReorderGlobal })
+            ),
+            selectedForms.length > 0 && React.createElement('div', { className: "space-y-12" },
+              selectedForms.map(form => React.createElement(ConsentFormDisplay, { key: form.id, form, ref: formRefs.current[form.id] }))
+            )
+          ),
+          selectedForms.length > 0 && React.createElement('footer', { className: "mt-12 flex justify-center gap-4 print:hidden" },
+            React.createElement('button', { className: "bg-slate-600 hover:bg-slate-700 text-white font-semibold py-3.5 px-10 rounded-xl text-lg transition-all shadow-md hover:shadow-lg", onClick: () => window.print() },
+              '프린트 하기'
+            ),
+            React.createElement('button', { className: "bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3.5 px-10 rounded-xl text-lg transition-all shadow-md hover:shadow-lg disabled:bg-slate-400 disabled:shadow-none", onClick: handleSubmit, disabled: isSubmitting },
+              isSubmitting ? 'PDF 생성 중...' : '모든 동의서 PDF로 저장'
+            )
+          ),
+          React.createElement('footer', { className: "mt-auto pt-10 pb-6 text-center border-t border-slate-200/80 print:hidden" },
+            React.createElement('p', { className: "text-slate-600 text-sm font-medium" }, '© 2026 리본산부인과 김기돈 원장(DON CODING #111)'),
+            React.createElement('p', { className: "text-slate-500 text-xs mt-3 max-w-2xl mx-auto leading-relaxed" }, '본 서비스는 참고용으로만 사용하세요. 최종적인 임상적 판단에 대한 책임은 담당 의료인에게 있습니다.')
+          )
+        )
+      );
+    };
+    // === END: App.tsx ===
+
+
+    // === START: index.tsx ===
+    const rootElement = document.getElementById('root');
+    if (!rootElement) {
+      throw new Error("Could not find root element to mount to");
+    }
+    const root = createRoot(rootElement);
+    root.render(React.createElement(React.StrictMode, null, React.createElement(App)));
+    // === END: index.tsx ===
+
+  </script>
+  <script type="module" src="/index.tsx"></script>
+</body>
+
+</html>
